@@ -1,6 +1,8 @@
 ﻿using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
+using System.IO;
 using System.Windows;
+using System.Windows.Media.Imaging;
 
 
 namespace SobelEdgeDetection
@@ -31,6 +33,7 @@ namespace SobelEdgeDetection
                     return;
                 }
 
+                ImagenResultado.Source = null;
                 RutaImagen = imagePath;
 
                 using Image<Rgba32> imagen = Image.Load<Rgba32>(RutaImagen);
@@ -68,6 +71,21 @@ namespace SobelEdgeDetection
                         resultado[x, y] = new Rgba32(valor, valor, valor);
                     }
                 }
+
+                resultado.Save("bordes.png");
+
+                using var stream = new MemoryStream();
+                resultado.SaveAsPng(stream);
+                stream.Position = 0;
+
+                var imagenResultado = new BitmapImage();
+                imagenResultado.BeginInit();
+                imagenResultado.CacheOption = BitmapCacheOption.OnLoad;
+                imagenResultado.StreamSource = stream;
+                imagenResultado.EndInit();
+                imagenResultado.Freeze();
+
+                ImagenResultado.Source = imagenResultado;
             }
         }
 
